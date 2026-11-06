@@ -44,8 +44,8 @@ phonology:
 filters:
   initials: []
   finals: []
-  initial_presets: []
-  final_presets: []
+  initial_presets: [voiceless_fricatives, affricates]
+  final_presets: [non_nasal]
   tones: [1, 2, 3, 4]
   pos: []
   pos_granularity: broad

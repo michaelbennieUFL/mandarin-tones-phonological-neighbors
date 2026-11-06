@@ -86,3 +86,13 @@ Run `uv run twlex tui` to use the interactive workflow. It asks for custom initi
 `output/minimal_sets/simplified.tsv` has one row per initial, normalized final, and POS tuple. Columns `t1`, `t2`, `t3`, and `t4` list distinct matching characters separated by commas; an empty cell means that tone has no candidates. Detailed exports preserve individual senses, readings, and review flags. The TSV is a summary and is not an input to the audio commands.
 
 Each export replaces its own previous CSV, JSON, and Excel files, including formats since disabled in the configuration; the simplified TSV is replaced on each set export. Audio manifest and extraction runs also remove recordings copied by the previous recorded audio extraction. Other files in the output directory are left alone. Save results elsewhere before rerunning if you need to retain them.
+
+Initial and final filters also accept Zhuyin, in YAML, CLI options, and TUI prompts. For example, `initials: [ㄑ, x]` and `finals: [ㄧㄢ, ü]` are normalized to `q, x` and `ian, ü` before filtering. Initial preset lists can likewise contain Zhuyin initials. Final inputs must be unmarked finals without an initial or tone mark; `apical` represents the implicit apical final after ㄓ, ㄔ, ㄕ, ㄖ, ㄗ, ㄘ, or ㄙ. Final preset criteria use the normalized component fields documented above. Tone-set exports include `initial_zhuyin` and `final_zhuyin` alongside normalized fields; an empty initial or apical final is shown as an empty Zhuyin field.
+
+To generate complete four-tone sets for every exact fine-grained CwnGraph POS tag, while applying the YAML initial, final, and tone filters, run:
+
+```sh
+uv run python scripts/fine_pos_sets.py
+```
+
+The script ignores the YAML POS selection and writes `output/minimal_sets/fine_pos_simplified.tsv`, sorted by broad POS, exact fine POS, initial, and final. Use `--config PATH` or `--output PATH` to override the defaults. Compound POS tags remain exact, distinct values; the broad POS follows the first character of the tag. All four tones must be enabled and present for a set to appear. Character-to-sense and independent-word status still require review.

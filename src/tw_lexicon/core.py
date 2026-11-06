@@ -32,6 +32,30 @@ def parse_zhuyin(value, pinyin=''):
     orth = re.sub(r'^[bpmfdtnlgkhjqx]|^(zh|ch|sh|r|z|c|s)', '', str(pinyin or ''), flags=re.I)
     return {'initial':initial, 'medial':medial, 'nucleus':nucleus, 'coda':coda, 'phonological_final':phon_final, 'orthographic_final':orth, 'tone':tone_marks[0] if tone_marks else 1, 'parse_status':'ok' if valid else 'review'}
 
+def normalize_initial(value):
+    return INITIALS.get(value, value)
+
+def normalize_final(value):
+    if any('ㄅ' <= c <= 'ㄩ' for c in value):
+        if any(c in TONES for c in value):
+            raise ValueError(f'Final must not include a tone mark: {value}')
+        parsed = parse_zhuyin(value)
+        if parsed['parse_status'] != 'ok' or parsed['initial']:
+            raise ValueError(f'Invalid Zhuyin final: {value}')
+        return parsed['phonological_final']
+    return value
+
+def zhuyin_parts(initial, final):
+    initial_zh = next((k for k, v in INITIALS.items() if v == initial), '')
+    if final == 'apical':
+        return initial_zh, ''
+    for medial in ('', *MEDIALS):
+        for ending in ('', *FINALS):
+            spelling = medial + ending
+            if spelling and parse_zhuyin(spelling)['phonological_final'] == final:
+                return initial_zh, spelling
+    return initial_zh, ''
+
 def broad_pos(pos):
     pos = str(pos or '')
     return {'N':'noun','V':'verb','A':'adjective','D':'adverb'}.get(pos[:1].upper(), 'other')
@@ -77,8 +101,8 @@ def load_rows(config):
 
 def filtered(rows, config, overrides=None):
     f = dict(config.get('filters', {})); f.update({k:v for k,v in (overrides or {}).items() if v is not None})
-    initial = set(f.get('initials', [])); finals = set(f.get('finals', []))
-    for name in f.get('initial_presets', []): initial.update(config['phonology']['initial_presets'][name])
+    initial = {normalize_initial(x) for x in f.get('initials', [])}; finals = {normalize_final(x) for x in f.get('finals', [])}
+    for name in f.get('initial_presets', []): initial.update(normalize_initial(x) for x in config['phonology']['initial_presets'][name])
     presets = [config['phonology']['final_presets'][x] for x in f.get('final_presets', [])]
     pos_key = 'cwn_pos' if f.get('pos_granularity') == 'fine' else 'broad_pos'
     def match(r):
@@ -94,5 +118,6 @@ def minimal_sets(rows, require_four=True, granularity='broad'):
     result = []
     for (initial, final, pos), tones in sorted(groups.items()):
         if require_four and len(tones) != 4: continue
-        result.append({'initial':initial, 'phonological_final':final, 'pos':pos, 'complete':len(tones)==4, 'status':'sense and independent-word review', **{f'tone_{n}':tones.get(n,[]) for n in range(1,5)}})
+        initial_zh, final_zh = zhuyin_parts(initial, final)
+        result.append({'initial':initial, 'initial_zhuyin':initial_zh, 'phonological_final':final, 'final_zhuyin':final_zh, 'pos':pos, 'complete':len(tones)==4, 'status':'sense and independent-word review', **{f'tone_{n}':tones.get(n,[]) for n in range(1,5)}})
     return result

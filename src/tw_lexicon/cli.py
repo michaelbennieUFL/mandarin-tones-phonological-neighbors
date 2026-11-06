@@ -42,10 +42,10 @@ def export(rows, path, formats):
 def export_sets(rows, path, formats):
     export(rows, path, formats)
     dest = Path(path).with_name('simplified.tsv')
-    columns = ['initial', 'phonological_final', 'pos', 't1', 't2', 't3', 't4']
+    columns = ['initial', 'initial_zhuyin', 'phonological_final', 'final_zhuyin', 'pos', 't1', 't2', 't3', 't4']
     simplified = []
     for group in rows:
-        item = {key: group[key] for key in columns[:3]}
+        item = {key: group.get(key, '') for key in columns[:5]}
         for tone in range(1, 5):
             item[f't{tone}'] = ', '.join(sorted({r['character'] for r in group.get(f'tone_{tone}', []) if r.get('character')}))
         simplified.append(item)

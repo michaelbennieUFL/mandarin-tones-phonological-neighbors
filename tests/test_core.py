@@ -41,3 +41,11 @@ def test_simplified_export_and_stale_formats(tmp_path):
     assert result.loc[0, 't3'] == ''
     export_sets([], path, ['json'])
     assert len(pd.read_csv(tmp_path/'simplified.tsv', sep='\t')) == 0
+
+def test_zhuyin_filters():
+    from tw_lexicon.core import normalize_final, zhuyin_parts
+    config={'filters':{'initials':['ㄑ'], 'finals':['ㄩㄢ']}, 'phonology':{'initial_presets':{}, 'final_presets':{}}}
+    rows=[{'initial':'q','phonological_final':'üan','tone':2}]
+    assert filtered(rows, config)==rows
+    assert normalize_final('ㄩㄢ') == 'üan'
+    assert zhuyin_parts('q', 'üan') == ('ㄑ', 'ㄩㄢ')
