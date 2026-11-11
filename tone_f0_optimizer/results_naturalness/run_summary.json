@@ -1,0 +1,101 @@
+{
+  "reference": {
+    "score": -2.2031520715493866,
+    "separation": 2.586742808000333,
+    "worst_rms": 1.842524128041399,
+    "mean_rms": 5.563617527836069,
+    "hinge": 1.5966316265165732,
+    "naturalness": 0.0,
+    "mean_time_above": 0.5533854166666666
+  },
+  "global": {
+    "score": 2.704698889638255,
+    "separation": 3.5671035918470597,
+    "worst_rms": 3.43874977280988,
+    "mean_rms": 4.080518867995779,
+    "hinge": 0.2558120886484782,
+    "naturalness": 0.9496843626337012,
+    "mean_time_above": 0.23372395833333334,
+    "method": "global",
+    "numerical_constraints": [
+      9.0,
+      8.5,
+      13.0
+    ],
+    "constraint_minimum_gap": 0.1,
+    "coefficient_step": 0.5,
+    "source_categories": [
+      "1",
+      "2",
+      "3-dipping",
+      "4"
+    ],
+    "optimized_coefficients": [
+      [
+        2.5,
+        -2.5,
+        2.5
+      ],
+      [
+        -1.5,
+        -12.0,
+        21.0
+      ],
+      [
+        -1.0,
+        -9.5,
+        9.5
+      ],
+      [
+        3.0,
+        -3.0,
+        -5.5
+      ]
+    ]
+  },
+  "adam": {
+    "score": 2.7040144733584928,
+    "separation": 3.831090153151149,
+    "worst_rms": 3.71259118855461,
+    "mean_rms": 4.305086011537305,
+    "hinge": 0.343791127204895,
+    "naturalness": 0.957022981779716,
+    "mean_time_above": 0.2819010416666667,
+    "method": "adam",
+    "numerical_constraints": [
+      9.0,
+      9.0,
+      13.5
+    ],
+    "constraint_minimum_gap": 0.1,
+    "coefficient_step": 0.5,
+    "source_categories": [
+      "1",
+      "2",
+      "3-dipping",
+      "4"
+    ],
+    "optimized_coefficients": [
+      [
+        2.5,
+        -2.5,
+        2.5
+      ],
+      [
+        -1.5,
+        -12.0,
+        21.0
+      ],
+      [
+        -1.0,
+        -11.0,
+        10.5
+      ],
+      [
+        3.0,
+        -3.0,
+        -6.0
+      ]
+    ]
+  }
+}

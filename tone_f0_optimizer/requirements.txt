@@ -1,0 +1,8 @@
+numpy>=1.24
+scipy>=1.11
+PyYAML>=6.0
+matplotlib>=3.7
+torch>=2.0
+pytest>=7.0
+# Plotly is only needed for the bundled legacy visualization scripts.
+plotly>=5.0

@@ -1,0 +1,45 @@
+{
+  "score": 2.8452534825391886,
+  "separation": 3.6201969534940837,
+  "worst_rms": 3.495234851432256,
+  "mean_rms": 4.120045361741394,
+  "hinge": 0.25831449031829834,
+  "naturalness": 0.0,
+  "mean_time_above": 0.20572916666666666,
+  "method": "adam",
+  "numerical_constraints": [
+    6.0,
+    11.0,
+    12.5
+  ],
+  "constraint_minimum_gap": 0.1,
+  "coefficient_step": 0.5,
+  "source_categories": [
+    "1",
+    "2",
+    "3-falling",
+    "4"
+  ],
+  "optimized_coefficients": [
+    [
+      2.5,
+      -2.5,
+      0.0
+    ],
+    [
+      -1.5,
+      -12.0,
+      18.0
+    ],
+    [
+      -2.5,
+      -2.0,
+      -0.5
+    ],
+    [
+      3.0,
+      -3.0,
+      -8.0
+    ]
+  ]
+}

@@ -73,7 +73,7 @@ def cwn_senses(path):
         word = lemma.get('lemma', '')
         if len(word) != 1 or sense.get('node_type') != 'sense': continue
         pos = sense.get('pos', '')
-        result[word].append({'sense_id':dst, 'cwn_pos':pos, 'broad_pos':broad_pos(pos), 'definition':sense.get('def',''), 'examples':sense.get('examples',[])})
+        result[word].append({'sense_id':dst, 'cwn_zhuyin':lemma.get('zhuyin', ''), 'cwn_pos':pos, 'broad_pos':broad_pos(pos), 'definition':sense.get('def',''), 'examples':sense.get('examples',[])})
     return result
 
 def build(config):

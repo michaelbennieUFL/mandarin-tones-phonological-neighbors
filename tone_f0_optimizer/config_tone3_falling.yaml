@@ -1,0 +1,68 @@
+# All numerical controls, source choices, solver hyperparameters and output settings.
+# Run from project directory: python run.py --config config.yaml --method both
+seed: 42
+
+data:
+  gaussian_stats_tsv: data/tone_gaussian_parameters.tsv
+  token_coefficients_tsv: data/monosyllabic_tone_quadratics.tsv
+  original_tokens_csv: data/tokens.csv
+  tone3_category: 3-falling     # choose 3-dipping or 3-falling
+  # T1, T2, and T4 come from their respective 1, 2, and 4 Gaussian rows.
+  # Optional parameter overrides (uncomment and edit values):
+  # mean_overrides:
+  #   "1": {a: 3.0, b: -1.0, c: 1.0}
+  # sd_overrides:
+  #   "3": {a: 3.5, b: 18.0, c: 15.0}
+
+grid:
+  step: 0.5                  # units of each coefficient (a,b,c): semitones
+  anchor: zero               # zero = exact multiples of step; mean = increments from class means
+
+constraints:
+  sd_range: 0.5              # EACH coefficient within mean +/- 0.5 empirical SD
+  minimum_endpoint_gap_st: 0.1  # enforce strict F4(0)>F4(1), F2(0)<F2(1), F2(1)>F4(1)
+
+objective:
+  # A: maximize weighted worst-pair and mean-pair integrated RMS separation
+  separation_weight: 1.0
+  minimum_pair_weight: 0.8   # remainder weights mean of six pairs
+  # B: minimize time-averaged pairwise hinge: max(0, |Fi-Fj|-threshold)^power
+  hinge_weight: 3.0       # balanced preset; increase to emphasize closeness
+  f0_threshold_st: 5.0
+  hinge_power: 1            # 1 = linear hinge; 2 = squared hinge
+  integration_points: 129   # evenly spaced trapezoidal quadrature
+  # D: optional Mahalanobis naturalness penalty (in addition to the hard SD box)
+  naturalness:
+    enabled: false
+    weight: 0.10
+    covariance_ridge: 0.05   # dimensionless ridge added to correlation matrix
+
+solvers:
+  global:
+    enabled: true
+    max_iterations: 130
+    population_multiplier: 9
+    restarts: 2
+    tolerance: 0.0001
+    mutation_min: 0.5
+    mutation_max: 1.0
+    recombination: 0.7
+  adam:
+    enabled: true
+    steps: 1200
+    restarts: 4
+    learning_rate: 0.05
+    constraint_penalty: 70.0
+    initial_random_jitter_sd: 0.25
+    gradient_clip: 100.0
+  discrete_polish:
+    enabled: true
+    max_passes: 75
+    pair_moves: false         # explore two-coordinate moves after 1-coordinate convergence
+
+outputs:
+  directory: results_tone3_falling
+  plot_time_points: 301
+  plot_dpi: 175
+  render_plots: true
+  save_history: true
