@@ -23,6 +23,10 @@ uv run twlex tui
 
 Configuration controls paths, presets, filters, output formats, and POS granularity. Empty filter lists are unrestricted; selections within a dimension are combined with OR, and dimensions with AND. Search and set results are written to `output/` in CSV, JSON and Excel by default. Use `--help` on commands for options. Run `uv run pytest` for tests.
 
+## F0 tone contour optimization
+
+The quadratic F0 optimization tools are included in this project and installed with its dependencies. Run the global-search optimizer from the repository root with `uv run tone-f0-global` (or `uv run tone-f0`, which also defaults to global search). This runs SciPy differential evolution over the discrete coefficient grid, followed by feasible discrete polishing. Run `uv run tone-f0 --method both` to compare global search and projected Adam, or `uv run tone-f0-adam` for Adam alone. Pass `--config tone_f0_optimizer/config_naturalness.yaml` to select a preset. Outputs are written to the directory configured by that YAML file, under `tone_f0_optimizer/` by default. Global search is a stochastic heuristic and does not prove a mathematical global optimum; increase `solvers.global.max_iterations` and `restarts` in the config for a broader search.
+
 MOE readings and Cwn senses are linked by character, not verified sense-by-reading. Review every such association and independent-word status before using results. Unsupported or unusual Zhuyin is flagged. The phonological representation is a practical analysis, not a substitute for phonetic validation. The `www` recordings are dictionary-entry narration; exact entry ID and headword matches do not establish that the recorded pronunciation matches a particular sense. Audio manifests retain these review flags, and copies leave originals untouched.
 
 MOE materials and Chinese Wordnet data have their own licensing and redistribution conditions; consult the original distributors. CwnGraph software is GPL-3.0. Do not publish third-party datasets or recordings without checking their terms.

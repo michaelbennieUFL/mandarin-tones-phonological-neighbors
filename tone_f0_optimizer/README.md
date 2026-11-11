@@ -4,11 +4,7 @@ Reproducible project using the **37,946-row `twsyllables` token export**, its de
 
 ## Install and run
 
-```bash
-python -m pip install -r requirements.txt
-python run.py --config config.yaml --method both
-python -m pytest -q
-```
+From the main repository root, dependencies are installed with `uv sync`. Run the global-search optimizer with `uv run tone-f0-global`, both solvers with `uv run tone-f0 --method both`, or Adam with `uv run tone-f0-adam`. You may also run `uv run python -m tone_f0_optimizer.run --config tone_f0_optimizer/config.yaml --method global`. Outputs are relative to the selected configuration file. Global search uses SciPy differential evolution over the discrete grid and is a stochastic heuristic, not a proof of global optimality.
 
 Run just one solver:
 

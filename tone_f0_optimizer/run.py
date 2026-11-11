@@ -13,15 +13,16 @@ import shutil
 from pathlib import Path
 import numpy as np
 import yaml
-from toneopt.data import load_stats
-from toneopt.model import ToneObjective, constraints_satisfied
-from toneopt.solvers import build_grid, run_global, run_adam
-from toneopt.export import write_method,write_comparison
+from .toneopt.data import load_stats
+from .toneopt.model import ToneObjective, constraints_satisfied
+from .toneopt.solvers import build_grid, run_global, run_adam
+from .toneopt.export import write_method,write_comparison
 
 
 def main(default_method: str = "both"):
     p=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('--config',type=Path,default=Path('config.yaml'))
+    default_config = Path(__file__).with_name('config.yaml')
+    p.add_argument('--config',type=Path,default=default_config)
     p.add_argument('--method',choices=['global','adam','both'],default=default_method)
     args=p.parse_args()
     config_path=args.config.resolve()

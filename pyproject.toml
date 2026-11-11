@@ -7,7 +7,11 @@ requires-python = ">=3.10"
 dependencies = [
     "cwngraph==0.4.0",
     "openpyxl>=3.1.5",
+    "numpy>=1.24",
     "pandas>=2.3.3",
+    "scipy>=1.11",
+    "matplotlib>=3.7",
+    "plotly>=5.0",
     "pyyaml>=6.0.3",
     "rich>=15.0.0",
     "typer>=0.27.3",
@@ -19,9 +23,15 @@ build-backend = "hatchling.build"
 
 [project.scripts]
 twlex = "tw_lexicon.cli:app"
+tone-f0 = "tone_f0_optimizer.cli:main"
+tone-f0-global = "tone_f0_optimizer.cli:global_main"
+tone-f0-adam = "tone_f0_optimizer.cli:adam_main"
+
+[project.optional-dependencies]
+adam = ["torch>=2.0"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/tw_lexicon"]
+packages = ["src/tw_lexicon", "tone_f0_optimizer"]
 
 [dependency-groups]
 dev = ["pytest>=8"]
