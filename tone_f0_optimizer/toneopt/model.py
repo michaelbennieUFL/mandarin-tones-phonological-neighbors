@@ -6,11 +6,20 @@ from .data import DataModel
 PAIRS = ((0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3))
 GRAM = np.array([[1., 1/2, 1/3], [1/2, 1/3, 1/4], [1/3, 1/4, 1/5]], dtype=float)
 # Constraint A @ theta >= margin. theta is flat: [a1,b1,c1,a2,b2,c2,a3,b3,c3,a4,b4,c4].
-ENDPOINT_A = np.zeros((3, 12), dtype=float)
+ENDPOINT_A = np.zeros((6, 12), dtype=float)
 ENDPOINT_A[0, 4:6] = 1.0            # T2 F(1)-F(0) = b2+c2 > 0
 ENDPOINT_A[1, 10:12] = -1.0         # T4 F(0)-F(1) = -(b4+c4) > 0
 ENDPOINT_A[2, 3:6] = 1.0            # T2 F(1) - T4 F(1) > 0
 ENDPOINT_A[2, 9:12] = -1.0
+ENDPOINT_A[3, 0:3] = 1.0           # T1 F(1) - T4 F(1)
+ENDPOINT_A[3, 9:12] = -1.0
+ENDPOINT_A[4, 0:3] = 1.0           # T1 F(1) - T3 F(1)
+ENDPOINT_A[4, 6:9] = -1.0
+ENDPOINT_A[5, 7:9] = -1.0          # T3 F(0) - F(1)
+
+
+def constraint_margins(min_gap: float) -> np.ndarray:
+    return np.array([min_gap] * 6)
 
 
 def basis_matrix(t: np.ndarray) -> np.ndarray:
@@ -65,6 +74,10 @@ class ToneObjective:
             raise ValueError("objective.minimum_pair_weight must be [0,1]")
         self.w_sep = float(settings["separation_weight"])
         self.w_hinge = float(settings["hinge_weight"])
+        self.w_b = float(settings.get("b_weight", 0.0))
+        self.w_c = float(settings.get("c_weight", 0.0))
+        if self.w_b < 0 or self.w_c < 0:
+            raise ValueError("objective.b_weight and objective.c_weight must be nonnegative")
         self.nat = settings.get("naturalness",{})
         self.use_nat = bool(self.nat.get("enabled",False))
         self.nat_weight = float(self.nat.get("weight",0.0)) if self.use_nat else 0.0
@@ -88,10 +101,12 @@ class ToneObjective:
             nat=0.0
         separation=self.alpha*float(np.min(rms))+(1-self.alpha)*float(np.mean(rms))
         hinge=float(np.mean(hinges))
-        score=self.w_sep*separation-self.w_hinge*hinge-self.nat_weight*nat
+        b_reward=float(np.mean((v[:,1]-self.model.means[:,1])/self.model.stds[:,1]))
+        c_reward=float(np.mean((v[:,2]-self.model.means[:,2])/self.model.stds[:,2]))
+        score=self.w_sep*separation-self.w_hinge*hinge-self.nat_weight*nat+self.w_b*b_reward+self.w_c*c_reward
         return dict(score=float(score),separation=float(separation),worst_rms=float(min(rms)),
                     mean_rms=float(np.mean(rms)),hinge=float(hinge),
-                    naturalness=float(nat),mean_time_above=float(np.mean(fraction_over)),
+                    naturalness=float(nat),b_reward=b_reward,c_reward=c_reward,mean_time_above=float(np.mean(fraction_over)),
                     distances=rms,hinge_by_pair=hinges,time_over_by_pair=fraction_over,
                     differences=diff)
 
@@ -119,7 +134,11 @@ class ToneObjective:
             nat=torch.mean(torch.einsum('ki,kij,kj->k',dx,inv,dx))
         else:
             nat=theta.sum()*0
-        return self.w_sep*separation-self.w_hinge*hinge-self.nat_weight*nat
+        mu=torch.as_tensor(self.model.means,dtype=theta.dtype,device=theta.device)
+        sd=torch.as_tensor(self.model.stds,dtype=theta.dtype,device=theta.device)
+        b_reward=torch.mean((mat[:,1]-mu[:,1])/sd[:,1])
+        c_reward=torch.mean((mat[:,2]-mu[:,2])/sd[:,2])
+        return self.w_sep*separation-self.w_hinge*hinge-self.nat_weight*nat+self.w_b*b_reward+self.w_c*c_reward
 
 
 def endpoint_values(theta: np.ndarray) -> np.ndarray:
@@ -127,4 +146,6 @@ def endpoint_values(theta: np.ndarray) -> np.ndarray:
 
 
 def constraints_satisfied(theta: np.ndarray, min_gap: float) -> bool:
-    return bool(np.all(endpoint_values(theta)>=min_gap-1e-8))
+    v = np.asarray(theta).reshape(4, 3)
+    return bool(np.all(endpoint_values(theta)>=constraint_margins(min_gap)-1e-8)
+                and 0.9*abs(v[2,2])-abs(v[0,2]) >= 1e-6-1e-8)

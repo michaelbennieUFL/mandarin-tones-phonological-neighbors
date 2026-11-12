@@ -35,11 +35,16 @@ Combine the worst and mean pairwise RMS distances:
 
 Unlike the previous binary time-above-threshold penalty, this penalizes the *magnitude and duration* of excursions beyond 5 ST. Separately report the fraction of time above the threshold; that metric is **not** the hinge objective.
 
-**C — Removed.** Only these three strict endpoint inequalities remain, implemented with an adjustable positive minimum gap (`constraints.minimum_endpoint_gap_st`):
+**C — Removed.** These six strict endpoint inequalities use an adjustable positive minimum gap (`constraints.minimum_endpoint_gap_st`):
 
 - `F_2(1) - F_2(0) >= gap` (Tone 2 net rise)
 - `F_4(0) - F_4(1) >= gap` (Tone 4 net fall)
 - `F_2(1) - F_4(1) >= gap` (T2 ends above T4)
+- `F_1(1) - F_4(1) >= gap` (T1 ends above T4)
+- `F_1(1) - F_3(1) >= gap` (T1 ends above T3)
+- `F_3(0) - F_3(1) >= gap` (T3 net fall)
+
+The coefficient constraint `|c_1| < 0.9 * |c_3|` also applies. It is implemented as `0.9 * |c_3| - |c_1| >= 1e-6` to enforce a strict inequality numerically.
 
 No additional T1 flatness or T3 dipping-shape constraints are imposed. Consequently, optimizers can move a contour to a different shape within its empirical coefficient SD bounds.
 
@@ -58,12 +63,14 @@ an entirely different Gaussian TSV path.
 
 `score = separation_weight*A - hinge_weight*B - naturalness.weight*D (if enabled)`.
 
+The default config also adds `b_weight * mean((b - mean_b) / sd_b) + c_weight * mean((c - mean_c) / sd_c)` across the four tones. Positive weights reward numerically larger coefficients, including values becoming less negative. Adjust `objective.b_weight` and `objective.c_weight` independently; set either to zero to remove its reward. Presets that omit these fields default to zero. The existing coefficient bounds and endpoint constraints still apply.
+
 All coefficients also satisfy `mu_j +/- constraints.sd_range * sd_j` (default `0.5 SD`), which is a **hard bound**, not another objective.
 
 ## Solvers
 
 - **Global:** SciPy `differential_evolution` searches a **12-dimensional integer lattice** using native integrality and explicit linear endpoint constraints. Multiple restarts and feasibility-preserving discrete local polish improve performance. It is a stochastic **global-search heuristic**, **not a proof of the global optimum**.
-- **Adam:** PyTorch Adam maximizes the differentiable objective with a continuous relaxation, projecting onto allowed coefficient ranges each step and penalizing endpoint violations during training. A SciPy mixed-integer linear program then projects to the **nearest feasible discrete lattice point**, followed by the same discrete local polish. Hence Adam output, like global-search output, **obeys exact 0.5-grid, SD bounds and three endpoint constraints**. Continuous Adam values before projection may not obey these constraints.
+- **Adam:** PyTorch Adam maximizes the differentiable objective with a continuous relaxation, projecting onto allowed coefficient ranges each step and penalizing endpoint violations during training. A SciPy mixed-integer linear program then projects to the **nearest feasible discrete lattice point**, followed by the same discrete local polish. Hence Adam output, like global-search output, **obeys the configured grid, SD bounds and six endpoint constraints**. Continuous Adam values before projection may not obey these constraints.
 - **Repair:** MILP uses weighted L1 distance to map any continuous point to a feasible discrete point; the grid is checked for feasibility before starting a solver.
 - **Polish:** deterministic greedy one-coordinate search; optionally try two-coordinate moves (`pair_moves: true`).
 
@@ -75,9 +82,11 @@ The hinge integral uses `objective.integration_points` trapezoidal samples for e
 
 - `optimized_coefficients.tsv`: means, SDs, optimized `(a,b,c)` and offsets
 - `curves.tsv`: original mean versus optimized F0 at each time point
+- `optimized_tones_cents.tsv`: each optimized tone at seven evenly spaced times (start, five intermediate points, end), in cents relative to optimized T1 at time 0. One semitone equals 100 cents.
 - `pairwise_metrics.tsv`: six RMS distances, integrated hinge, fraction of time above threshold, peak difference
 - `pairwise_difference_curves.tsv`: all six time-dependent differences
 - `optimized_tone_contours.png`: four optimized contours with original mean and coefficient-box band
+- `optimized_tones_together.png`: all four optimized contours on one set of axes
 - `pairwise_hinge_curves.png`: six contrast trajectories with >threshold regions shaded
 - `metrics.json` and `optimization_history.tsv`
 

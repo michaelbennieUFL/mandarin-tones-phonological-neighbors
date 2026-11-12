@@ -45,6 +45,13 @@ def write_method(path:Path,method:str,grid,k,model:DataModel,obj,cfg:dict,histor
     table(path/'curves.tsv',['tone','time_fraction','reference_f0_st','optimized_f0_st'],
           ([tone,float(t),float(reference[i,j]),float(optimized[i,j])]
            for i,tone in enumerate(model.tone_ids) for j,t in enumerate(time)))
+    sample_times=np.linspace(0,1,7)
+    sample_st=curves(theta,sample_times)
+    sample_cents=100*(sample_st-sample_st[0,0])
+    table(path/'optimized_tones_cents.tsv',
+          ['tone','start_cents','t_1_6_cents','t_2_6_cents','t_3_6_cents','t_4_6_cents','t_5_6_cents','end_cents'],
+          ([f'Tone {tone}', *[float(x) for x in sample_cents[i]]]
+           for i,tone in enumerate(model.tone_ids)))
     pair_rows=[];diff_rows=[]
     for p,(i,j) in enumerate(PAIRS):
         d=optimized[i]-optimized[j]
@@ -72,6 +79,17 @@ def write_method(path:Path,method:str,grid,k,model:DataModel,obj,cfg:dict,histor
 
 
 def _plots(path,model,theta,reference,optimized,time,threshold,dpi,grid):
+    fig,ax=plt.subplots(figsize=(9,6),layout='constrained')
+    for i,tone in enumerate(model.tone_ids):
+        ax.plot(time*100,optimized[i],color=COLORS[tone],lw=2.5,label=f'Tone {tone} ({model.labels[i]})')
+    ax.set_title('Optimized tone contours')
+    ax.set_xlabel('Normalized syllable time (%)')
+    ax.set_ylabel('F0 relative to speaker median (ST)')
+    ax.grid(alpha=.2)
+    ax.legend()
+    fig.savefig(path/'optimized_tones_together.png',dpi=dpi,bbox_inches='tight')
+    plt.close(fig)
+
     fig,axs=plt.subplots(2,2,figsize=(12.8,8.1),sharex=True,layout='constrained')
     basis=basis_matrix(time)
     for i,ax in enumerate(axs.flat):

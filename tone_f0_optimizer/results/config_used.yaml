@@ -8,22 +8,29 @@ data:
   original_tokens_csv: data/tokens.csv
   tone3_category: 3-dipping     # choose 3-dipping or 3-falling
   # T1, T2, and T4 come from their respective 1, 2, and 4 Gaussian rows.
+  # Optional parameter overrides (uncomment and edit values):
+  # mean_overrides:
+  #   "1": {a: 3.0, b: -1.0, c: 1.0}
+  # sd_overrides:
+  #   "3": {a: 3.5, b: 18.0, c: 15.0}
 
 grid:
-  step: 0.5                  # units of each coefficient (a,b,c): semitones
+  step: 0.05                  # units of each coefficient (a,b,c): semitones
   anchor: zero               # zero = exact multiples of step; mean = increments from class means
 
 constraints:
-  sd_range: 0.5              # EACH coefficient within mean +/- 0.5 empirical SD
-  minimum_endpoint_gap_st: 0.1  # enforce strict F4(0)>F4(1), F2(0)<F2(1), F2(1)>F4(1)
+  sd_range: 0.7              # EACH coefficient within mean +/- 0.5 empirical SD
+  minimum_endpoint_gap_st: 0.1  # minimum gap for all six endpoint inequalities
 
 objective:
+  b_weight: 1.0             # reward larger b relative to its empirical mean and SD
+  c_weight: 1.0             # reward larger c relative to its empirical mean and SD
   # A: maximize weighted worst-pair and mean-pair integrated RMS separation
-  separation_weight: 1.0
+  separation_weight: 2.0
   minimum_pair_weight: 0.8   # remainder weights mean of six pairs
   # B: minimize time-averaged pairwise hinge: max(0, |Fi-Fj|-threshold)^power
   hinge_weight: 3.0       # balanced preset; increase to emphasize closeness
-  f0_threshold_st: 5.0
+  f0_threshold_st: 1.5
   hinge_power: 1            # 1 = linear hinge; 2 = squared hinge
   integration_points: 129   # evenly spaced trapezoidal quadrature
   # D: optional Mahalanobis naturalness penalty (in addition to the hard SD box)
@@ -35,9 +42,10 @@ objective:
 solvers:
   global:
     enabled: true
-    max_iterations: 130
-    population_multiplier: 9
-    restarts: 2
+    workers: -1  # use all available CPU cores; set to 1 to disable parallel evaluation
+    max_iterations: 1800
+    population_multiplier: 12
+    restarts: 4
     tolerance: 0.0001
     mutation_min: 0.5
     mutation_max: 1.0

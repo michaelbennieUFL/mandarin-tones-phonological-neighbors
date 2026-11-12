@@ -42,7 +42,7 @@ def main(default_method: str = "both"):
     summaries={};solutions={}
     baseline=obj.scores(model.means)
     summaries['reference']={key:baseline[key] for key in
-                            ('score','separation','worst_rms','mean_rms','hinge','naturalness','mean_time_above')}
+                            ('score','separation','worst_rms','mean_rms','hinge','naturalness','b_reward','c_reward','mean_time_above')}
     print('Empirical reference objective:',round(baseline['score'],5))
     for method in methods:
         if not cfg['solvers'][method].get('enabled',True):

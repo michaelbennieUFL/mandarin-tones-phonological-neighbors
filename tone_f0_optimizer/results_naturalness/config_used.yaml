@@ -8,6 +8,11 @@ data:
   original_tokens_csv: data/tokens.csv
   tone3_category: 3-dipping     # choose 3-dipping or 3-falling
   # T1, T2, and T4 come from their respective 1, 2, and 4 Gaussian rows.
+  # Optional parameter overrides (uncomment and edit values):
+  # mean_overrides:
+  #   "1": {a: 3.0, b: -1.0, c: 1.0}
+  # sd_overrides:
+  #   "3": {a: 3.5, b: 18.0, c: 15.0}
 
 grid:
   step: 0.5                  # units of each coefficient (a,b,c): semitones
@@ -35,6 +40,7 @@ objective:
 solvers:
   global:
     enabled: true
+    workers: -1
     max_iterations: 130
     population_multiplier: 9
     restarts: 2

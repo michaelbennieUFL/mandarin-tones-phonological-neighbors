@@ -2,9 +2,9 @@
 from __future__ import annotations
 from dataclasses import dataclass
 import numpy as np
-from scipy.optimize import Bounds, LinearConstraint, differential_evolution, milp
+from scipy.optimize import Bounds, LinearConstraint, NonlinearConstraint, differential_evolution, milp
 from .data import DataModel
-from .model import ENDPOINT_A, ToneObjective, constraints_satisfied
+from .model import ENDPOINT_A, ToneObjective, constraints_satisfied, constraint_margins
 
 
 @dataclass
@@ -49,7 +49,7 @@ def build_grid(model:DataModel, grid_cfg:dict, con_cfg:dict) -> Grid:
         offenders=[(i//3,i%3) for i in np.flatnonzero(lo>hi)]
         raise ValueError(f'No grid point inside coefficient SD bounds: {offenders}. Increase sd_range or reduce grid.step.')
     result=Grid(step,anchor,lo,hi,gap)
-    # Check all three endpoint constraints jointly before starting any nonlinear search.
+    # Check all endpoint constraints jointly before starting any nonlinear search.
     repair_to_feasible(means,result,model.stds)
     return result
 
@@ -57,7 +57,7 @@ def build_grid(model:DataModel, grid_cfg:dict, con_cfg:dict) -> Grid:
 def repair_to_feasible(target_theta, grid:Grid, stds=None) -> np.ndarray:
     """MILP: nearest feasible discrete point in diagonal-SD-scaled L1 distance.
 
-    Guarantees exact grid bounds and three linear endpoint inequalities if feasible.
+    Guarantees exact grid bounds and all linear endpoint inequalities if feasible.
     """
     target=np.asarray(target_theta,dtype=float).reshape(12)
     weights=1/np.maximum(np.asarray(stds).reshape(12),1e-6) if stds is not None else np.ones(12)
@@ -65,26 +65,38 @@ def repair_to_feasible(target_theta, grid:Grid, stds=None) -> np.ndarray:
     # Variables: integer k (12), nonnegative deviation u (12).
     # u >= anchor + step*k - target  => -step*k + u >= anchor-target
     # u >= target - (anchor + step*k) => step*k + u >= target-anchor
-    A=np.zeros((3+2*n,2*n),dtype=float)
-    A[:3,:n]=ENDPOINT_A*grid.step
-    rhs=np.full(3+2*n,-np.inf)
-    rhs[:3]=grid.gap-ENDPOINT_A@grid.anchor
+    m=ENDPOINT_A.shape[0]
+    A=np.zeros((m+2*n,2*n),dtype=float)
+    A[:m,:n]=ENDPOINT_A*grid.step
+    rhs=np.full(m+2*n,-np.inf)
+    rhs[:m]=constraint_margins(grid.gap)-ENDPOINT_A@grid.anchor
     for j in range(n):
-        A[3+j,j]=-grid.step
-        A[3+j,n+j]=1
-        rhs[3+j]=grid.anchor[j]-target[j]
-        A[3+n+j,j]=grid.step
-        A[3+n+j,n+j]=1
-        rhs[3+n+j]=target[j]-grid.anchor[j]
+        A[m+j,j]=-grid.step
+        A[m+j,n+j]=1
+        rhs[m+j]=grid.anchor[j]-target[j]
+        A[m+n+j,j]=grid.step
+        A[m+n+j,n+j]=1
+        rhs[m+n+j]=target[j]-grid.anchor[j]
     costs=np.r_[np.zeros(n),weights]
     low=np.r_[grid.lower,np.zeros(n)]
     upp=np.r_[grid.upper,np.full(n,np.inf)]
     integrality=np.r_[np.ones(n,dtype=int),np.zeros(n,dtype=int)]
-    res=milp(c=costs,integrality=integrality,bounds=Bounds(low,upp),
-             constraints=LinearConstraint(A,rhs,np.inf),
-             options={'time_limit':20.0,'mip_rel_gap':0.001})
-    if res.x is None:
+    results=[]
+    for sign in (1, -1):
+        # sign*c3*0.9 must exceed both c1 and -c1.
+        extra=np.zeros((2,2*n))
+        extra[:,8]=0.9*sign*grid.step
+        extra[:,2]=[-grid.step,grid.step]
+        offsets=np.array([0.9*sign*grid.anchor[8]-grid.anchor[2],
+                          0.9*sign*grid.anchor[8]+grid.anchor[2]])
+        res=milp(c=costs,integrality=integrality,bounds=Bounds(low,upp),
+                 constraints=LinearConstraint(np.vstack((A,extra)),np.r_[rhs,1e-6-offsets],np.inf),
+                 options={'time_limit':20.0,'mip_rel_gap':0.001})
+        if res.x is not None:
+            results.append(res)
+    if not results:
         raise ValueError('No feasible parameter grid point satisfies the endpoint constraints. Increase sd_range or decrease minimum_endpoint_gap_st.')
+    res=min(results,key=lambda r:r.fun)
     k=np.rint(res.x[:n]).astype(int)
     if not grid.feasible(k):
         raise RuntimeError(f'MILP returned invalid point: status={res.message}; {k}')
@@ -125,6 +137,25 @@ def local_polish(k,grid:Grid,objective:ToneObjective, cfg:dict):
     return cur,count
 
 
+@dataclass
+class _GlobalLoss:
+    """Serializable objective for SciPy's multiprocessing workers."""
+    grid: Grid
+    objective: ToneObjective
+
+    def __call__(self, k):
+        return -self.objective.value(self.grid.decode(np.rint(k)))
+
+
+@dataclass
+class _MagnitudeConstraint:
+    grid: Grid
+
+    def __call__(self, k):
+        v = self.grid.decode(k)
+        return 0.9 * abs(v[2, 2]) - abs(v[0, 2])
+
+
 def run_global(model:DataModel, grid:Grid, obj:ToneObjective, cfg:dict, polish_cfg:dict, seed:int):
     """Stochastic global-search differential evolution on integer lattice, NOT a global optimality proof."""
     feasible0=repair_to_feasible(model.means,grid,model.stds)
@@ -132,11 +163,11 @@ def run_global(model:DataModel, grid:Grid, obj:ToneObjective, cfg:dict, polish_c
     best_value=obj.value(grid.decode(best_k))
     history=[{'iteration':0,'restart':-1,'score':best_value,'kind':'start'}]
     constraints=(LinearConstraint(ENDPOINT_A*grid.step,
-                                  grid.gap-ENDPOINT_A@grid.anchor,np.inf),)
+                                  constraint_margins(grid.gap)-ENDPOINT_A@grid.anchor,np.inf),
+                 NonlinearConstraint(_MagnitudeConstraint(grid),1e-6,np.inf))
     bounds=list(zip(grid.lower.astype(float),grid.upper.astype(float)))
+    loss = _GlobalLoss(grid, obj)
     for restart in range(int(cfg.get('restarts',1))):
-        def loss(k):
-            return -obj.value(grid.decode(np.rint(k)))
         iteration=[0]
         def callback(intermediate_result):
             iteration[0]+=1
@@ -150,8 +181,8 @@ def run_global(model:DataModel, grid:Grid, obj:ToneObjective, cfg:dict, polish_c
             maxiter=int(cfg['max_iterations']),tol=float(cfg['tolerance']),
             mutation=(float(cfg['mutation_min']),float(cfg['mutation_max'])),
             recombination=float(cfg['recombination']),
-            seed=seed+restart,polish=False,updating='immediate',
-            callback=callback,workers=1)
+            seed=seed+restart,polish=False,updating='deferred',
+            callback=callback,workers=int(cfg.get('workers', -1)))
         k=grid.round(grid.decode(np.rint(de.x)))
         if not grid.feasible(k):
             k=repair_to_feasible(grid.decode(k),grid,model.stds)
@@ -176,7 +207,7 @@ def run_adam(model:DataModel,grid:Grid,obj:ToneObjective,cfg:dict,polish_cfg:dic
     low=torch.tensor(grid.decode(grid.lower).reshape(12),dtype=torch.float64)
     high=torch.tensor(grid.decode(grid.upper).reshape(12),dtype=torch.float64)
     mat=torch.as_tensor(ENDPOINT_A,dtype=torch.float64)
-    gap=grid.gap
+    gap=torch.as_tensor(constraint_margins(grid.gap),dtype=torch.float64)
     for restart in range(int(cfg.get('restarts',1))):
         if restart==0:
             initial=grid.decode(feasible0).reshape(12)
@@ -190,7 +221,8 @@ def run_adam(model:DataModel,grid:Grid,obj:ToneObjective,cfg:dict,polish_cfg:dic
             opt.zero_grad()
             score=obj.torch_score(param)
             shortfall=torch.relu(gap-mat@param)
-            loss=-score+float(cfg['constraint_penalty'])*torch.sum(shortfall**2)
+            magnitude_shortfall=torch.relu(1e-6 + torch.abs(param[2]) - 0.9*torch.abs(param[8]))
+            loss=-score+float(cfg['constraint_penalty'])*(torch.sum(shortfall**2)+magnitude_shortfall**2)
             loss.backward()
             torch.nn.utils.clip_grad_norm_([param],float(cfg['gradient_clip']))
             opt.step()
