@@ -1,0 +1,97 @@
+onset	rime	label	jin_ipa	jin_onset	jin_rime	glide	nucleus	coda	extended_pinyin	attested_tones	attested_pinyin	example_characters	category	ocp_violations	ocp_2021_violations	category_2021_rules	additional_flags	dowls_labels	dowls_sampa	dowls_pnd	in_2021_accidental	in_2024_accidental	in_2024_systematic	rime_attested	in_baseline
+p	j a	bia	pja	p	ja	j	a	∅	bia				accidental_gap			accidental_gap		syllablegap	pia	pia:22	1	0	0	1	1
+p	j o u	biu	pjou	p	jou	j	o	u	biu				accidental_gap			accidental_gap		syllablegap	pioU	pioU:18	0	1	0	1	1
+p	j a ŋ	biang	pjɑŋ	p	jɑŋ	j	ɑ	ŋ	biang				accidental_gap			accidental_gap		syllablegap	piaN	piaN:14	0	0	0	1	1
+p	o u	bou	pou	p	ou	∅	o	u	bou				accidental_gap			accidental_gap		systemicgap	poU	poU:19	0	1	0	1	1
+p	u ŋ	bong	puŋ	p	uŋ	∅	u	ŋ	bong				accidental_gap			accidental_gap		systemicgap	poN; puN	poN:17; puN:8	0	0	0	1	1
+p	ɤ	be	pə	p	ə	∅	ə	∅	be				accidental_gap			accidental_gap		systemicgap	p@	p@:21	1	0	0	1	1
+pʰ	j a	pia	pʰja	pʰ	ja	j	a	∅	pia				accidental_gap			accidental_gap		syllablegap	Pia	Pia:18	0	0	0	1	1
+pʰ	j o u	piu	pʰjou	pʰ	jou	j	o	u	piu				accidental_gap			accidental_gap		syllablegap	PioU	PioU:18	0	0	0	1	1
+pʰ	j a ŋ	piang	pʰjɑŋ	pʰ	jɑŋ	j	ɑ	ŋ	piang				accidental_gap			accidental_gap		syllablegap	PiaN	PiaN:13	0	0	0	1	1
+pʰ	u ŋ	pong	pʰuŋ	pʰ	uŋ	∅	u	ŋ	pong				accidental_gap			accidental_gap		syllablegap; systemicgap	PoN; PuN	PoN:18; PuN:6	0	0	0	1	1
+pʰ	ɤ	pe	pʰə	pʰ	ə	∅	ə	∅	pe				accidental_gap			accidental_gap		systemicgap	P@	P@:21	0	0	0	1	1
+m	j a	mia	mja	m	ja	j	a	∅	mia				accidental_gap			accidental_gap		syllablegap	mia	mia:19	0	1	0	1	1
+m	j a ŋ	miang	mjɑŋ	m	jɑŋ	j	ɑ	ŋ	miang				accidental_gap			accidental_gap		syllablegap	miaN	miaN:17	0	1	0	1	1
+m	u ŋ	mong	muŋ	m	uŋ	∅	u	ŋ	mong				accidental_gap			accidental_gap		syllablegap; systemicgap	moN; muN	moN:18; muN:7	0	0	0	1	1
+f	a i	fai	fai	f	ai	∅	a	i	fai				accidental_gap			accidental_gap		syllablegap	faI	faI:26	0	0	0	1	1
+f	i	fi	fi	f	i	∅	i	∅	fi				accidental_gap			accidental_gap		systemicgap	fi	fi:20	0	0	0	1	1
+f	i n	fin	fin	f	in	∅	i	n	fin				accidental_gap			accidental_gap		systemicgap	fin	fin:15	0	1	0	1	1
+f	j a	fia	fja	f	ja	j	a	∅	fia				accidental_gap			accidental_gap		systemicgap	fia	fia:10	0	0	0	1	1
+f	j e	fie	fje	f	je	j	e	∅	fie				accidental_gap			accidental_gap		systemicgap	fiE	fiE:14	0	0	0	1	1
+f	j e n	fian	fjen	f	jen	j	e	n	fian				accidental_gap			accidental_gap		systemicgap	fiEn; fian	fian:8; fiEn:17	0	1	0	1	1
+f	j o u	fiu	fjou	f	jou	j	o	u	fiu				accidental_gap			accidental_gap		systemicgap	fioU	fioU:14	1	1	0	1	1
+f	j a u	fiao	fjɑu	f	jɑu	j	ɑ	u	fiao				accidental_gap			accidental_gap		systemicgap	fiaU	fiaU:13	0	1	0	1	1
+f	j a ŋ	fiang	fjɑŋ	f	jɑŋ	j	ɑ	ŋ	fiang				accidental_gap			accidental_gap		systemicgap	fiaN	fiaN:11	0	1	0	1	1
+f	j ə ŋ	fing	fjəŋ	f	jəŋ	j	ə	ŋ	fing				accidental_gap			accidental_gap		systemicgap	fi@N; fiN	fi@N:1; fiN:13	0	1	0	1	1
+f	u ŋ	fong	fuŋ	f	uŋ	∅	u	ŋ	fong				accidental_gap			accidental_gap		syllablegap; systemicgap	foN; fuN	foN:17; fuN:6	0	0	0	1	1
+f	a u	fao	fɑu	f	ɑu	∅	ɑ	u	fao				accidental_gap			accidental_gap		syllablegap	faU	faU:26	0	1	0	1	1
+f	ɤ	fe	fə	f	ə	∅	ə	∅	fe				accidental_gap			accidental_gap		systemicgap	f@	f@:21	0	0	0	1	1
+t	i n	din	tin	t	in	∅	i	n	din				accidental_gap			accidental_gap		syllablegap	tin	tin:24	0	0	0	1	1
+t	j a ŋ	diang	tjɑŋ	t	jɑŋ	j	ɑ	ŋ	diang				accidental_gap			accidental_gap		syllablegap	tiaN	tiaN:19	0	0	0	1	1
+t	w a	dua	twa	t	wa	w	a	∅	dua				accidental_gap			accidental_gap		syllablegap	tua	tua:20	1	1	0	1	1
+t	w a i	duai	twai	t	wai	w	a	i	duai				accidental_gap			accidental_gap		syllablegap	tuaI	tuaI:19	0	1	0	1	1
+t	w a ŋ	duang	twɑŋ	t	wɑŋ	w	ɑ	ŋ	duang				accidental_gap			accidental_gap		syllablegap	tuaN	tuaN:17	0	1	0	1	1
+t	w ə ŋ	dueng	twəŋ	t	wəŋ	w	ə	ŋ	dueng				accidental_gap			accidental_gap					0	0	0	1	1
+t	y	dü	ty	t	y	∅	y	∅	dü				accidental_gap			accidental_gap		systemicgap	ty	ty:17	0	1	0	1	1
+t	y n	dün	tyn	t	yn	∅	y	n	dün				accidental_gap			accidental_gap		systemicgap	tyn	tyn:9	0	0	0	1	1
+t	ɥ e	düe	tɥe	t	ɥe	ɥ	e	∅	düe				accidental_gap			accidental_gap		systemicgap	tyE	tyE:11	0	0	0	1	1
+t	ɥ e n	düan	tɥen	t	ɥen	ɥ	e	n	düan				accidental_gap			accidental_gap		systemicgap	tyEn	tyEn:8	0	1	0	1	1
+tʰ	e i	tei	tʰei	tʰ	ei	∅	e	i	tei				accidental_gap			accidental_gap		systemicgap	TeI	TeI:15	0	0	0	1	1
+tʰ	i n	tin	tʰin	tʰ	in	∅	i	n	tin				accidental_gap			accidental_gap		syllablegap	Tin	Tin:21	0	0	0	1	1
+tʰ	j a	tia	tʰja	tʰ	ja	j	a	∅	tia				accidental_gap			accidental_gap		syllablegap	Tia	Tia:20	0	0	0	1	1
+tʰ	j o u	tiu	tʰjou	tʰ	jou	j	o	u	tiu				accidental_gap			accidental_gap		syllablegap	TioU	TioU:16	0	1	0	1	1
+tʰ	j a ŋ	tiang	tʰjɑŋ	tʰ	jɑŋ	j	ɑ	ŋ	tiang				accidental_gap			accidental_gap		syllablegap	TiaN	TiaN:16	0	0	0	1	1
+tʰ	w a	tua	tʰwa	tʰ	wa	w	a	∅	tua				accidental_gap			accidental_gap		syllablegap	Tua	Tua:16	0	0	0	1	1
+tʰ	w a i	tuai	tʰwai	tʰ	wai	w	a	i	tuai				accidental_gap			accidental_gap		syllablegap	TuaI	TuaI:17	0	0	0	1	1
+tʰ	w a ŋ	tuang	tʰwɑŋ	tʰ	wɑŋ	w	ɑ	ŋ	tuang				accidental_gap			accidental_gap		syllablegap	TuaN	TuaN:17	0	0	0	1	1
+tʰ	w ə ŋ	tueng	tʰwəŋ	tʰ	wəŋ	w	ə	ŋ	tueng				accidental_gap			accidental_gap					1	0	0	1	1
+tʰ	y	tü	tʰy	tʰ	y	∅	y	∅	tü				accidental_gap			accidental_gap		systemicgap	Ty	Ty:16	0	0	0	1	1
+tʰ	y n	tün	tʰyn	tʰ	yn	∅	y	n	tün				accidental_gap			accidental_gap		systemicgap	Tyn	Tyn:9	0	1	0	1	1
+tʰ	ə n	ten	tʰən	tʰ	ən	∅	ə	n	ten				accidental_gap			accidental_gap		syllablegap	T@n	T@n:22	1	0	0	1	1
+tʰ	ɥ e	tüe	tʰɥe	tʰ	ɥe	ɥ	e	∅	tüe				accidental_gap			accidental_gap		systemicgap	TyE	TyE:11	0	0	0	1	1
+tʰ	ɥ e n	tüan	tʰɥen	tʰ	ɥen	ɥ	e	n	tüan				accidental_gap			accidental_gap		systemicgap	TyEn	TyEn:7	0	1	0	1	1
+n	j a	nia	nja	n	ja	j	a	∅	nia				accidental_gap			accidental_gap		syllablegap	nia	nia:21	0	0	0	1	1
+n	w a	nua	nwa	n	wa	w	a	∅	nua				accidental_gap			accidental_gap		syllablegap	nua	nua:12	1	0	0	1	1
+n	w a i	nuai	nwai	n	wai	w	a	i	nuai				accidental_gap			accidental_gap		syllablegap	nuaI	nuaI:16	0	1	0	1	1
+n	w e i	nui	nwei	n	wei	w	e	i	nui				accidental_gap			accidental_gap		syllablegap	nueI	nueI:22	1	1	0	1	1
+n	w a ŋ	nuang	nwɑŋ	n	wɑŋ	w	ɑ	ŋ	nuang				accidental_gap			accidental_gap		syllablegap	nuaN	nuaN:15	0	1	0	1	1
+n	w ə ŋ	nueng	nwəŋ	n	wəŋ	w	ə	ŋ	nueng				accidental_gap			accidental_gap					1	0	0	1	1
+n	y n	nün	nyn	n	yn	∅	y	n	nün				accidental_gap			accidental_gap		syllablegap	nyn	nyn:15	0	0	0	1	1
+n	ɥ e n	nüan	nɥen	n	ɥen	ɥ	e	n	nüan				accidental_gap			accidental_gap		syllablegap	nyEn	nyEn:10	0	1	0	1	1
+l	w a	lua	lwa	l	wa	w	a	∅	lua				accidental_gap			accidental_gap		syllablegap	lua	lua:14	0	0	0	1	1
+l	w a i	luai	lwai	l	wai	w	a	i	luai				accidental_gap			accidental_gap		syllablegap	luaI	luaI:16	0	1	0	1	1
+l	w e i	lui	lwei	l	wei	w	e	i	lui				accidental_gap			accidental_gap		syllablegap	lueI	lueI:21	0	0	0	1	1
+l	w a ŋ	luang	lwɑŋ	l	wɑŋ	w	ɑ	ŋ	luang				accidental_gap			accidental_gap		syllablegap	luaN	luaN:19	1	0	0	1	1
+l	w ə ŋ	lueng	lwəŋ	l	wəŋ	w	ə	ŋ	lueng				accidental_gap			accidental_gap					1	0	0	1	1
+l	y n	lün	lyn	l	yn	∅	y	n	lün				accidental_gap			accidental_gap		syllablegap	lyn	lyn:14	0	0	0	1	1
+l	ə n	len	lən	l	ən	∅	ə	n	len				accidental_gap			accidental_gap		syllablegap	l@n	l@n:24	1	0	0	1	1
+l	ɥ e n	lüan	lɥen	l	ɥen	ɥ	e	n	lüan				accidental_gap			accidental_gap		syllablegap	lyEn	lyEn:10	0	1	0	1	1
+ts	w a	zua	tswa	ts	wa	w	a	∅	zua				accidental_gap			accidental_gap		syllablegap	zua	zua:13	0	0	0	1	1
+ts	w a i	zuai	tswai	ts	wai	w	a	i	zuai				accidental_gap			accidental_gap		syllablegap	zuaI	zuaI:17	0	0	0	1	1
+ts	w a ŋ	zuang	tswɑŋ	ts	wɑŋ	w	ɑ	ŋ	zuang				accidental_gap			accidental_gap		syllablegap	zuaN	zuaN:16	1	0	0	1	1
+ts	w ə ŋ	zueng	tswəŋ	ts	wəŋ	w	ə	ŋ	zueng				accidental_gap			accidental_gap					1	0	0	1	1
+tsʰ	e i	cei	tsʰei	tsʰ	ei	∅	e	i	cei				accidental_gap			accidental_gap		systemicgap	ceI	ceI:15	0	0	0	1	1
+tsʰ	w a	cua	tsʰwa	tsʰ	wa	w	a	∅	cua				accidental_gap			accidental_gap		syllablegap	cua	cua:13	1	0	0	1	1
+tsʰ	w a i	cuai	tsʰwai	tsʰ	wai	w	a	i	cuai				accidental_gap			accidental_gap		syllablegap	cuaI	cuaI:17	0	0	0	1	1
+tsʰ	w a ŋ	cuang	tsʰwɑŋ	tsʰ	wɑŋ	w	ɑ	ŋ	cuang				accidental_gap			accidental_gap		syllablegap	cuaN	cuaN:12	0	0	0	1	1
+tsʰ	w ə ŋ	cueng	tsʰwəŋ	tsʰ	wəŋ	w	ə	ŋ	cueng				accidental_gap			accidental_gap					0	0	0	1	1
+s	e i	sei	sei	s	ei	∅	e	i	sei				accidental_gap			accidental_gap		systemicgap	seI	seI:15	0	0	0	1	1
+s	w a	sua	swa	s	wa	w	a	∅	sua				accidental_gap			accidental_gap		syllablegap	sua	sua:16	0	0	0	1	1
+s	w a i	suai	swai	s	wai	w	a	i	suai				accidental_gap			accidental_gap		syllablegap	suaI	suaI:17	1	0	0	1	1
+s	w a ŋ	suang	swɑŋ	s	wɑŋ	w	ɑ	ŋ	suang				accidental_gap			accidental_gap		syllablegap	suaN	suaN:16	0	1	0	1	1
+s	w ə ŋ	sueng	swəŋ	s	wəŋ	w	ə	ŋ	sueng				accidental_gap			accidental_gap					0	0	0	1	1
+tʂ	w ə ŋ	zhueng	tʂwəŋ	tʂ	wəŋ	w	ə	ŋ	zhueng				accidental_gap			accidental_gap					0	0	0	1	1
+tʂʰ	e i	chei	tʂʰei	tʂʰ	ei	∅	e	i	chei				accidental_gap			accidental_gap		systemicgap	CeI	CeI:15	0	0	0	1	1
+tʂʰ	w ə ŋ	chueng	tʂʰwəŋ	tʂʰ	wəŋ	w	ə	ŋ	chueng				accidental_gap			accidental_gap					0	0	0	1	1
+ʂ	u ŋ	shong	ʂuŋ	ʂ	uŋ	∅	u	ŋ	shong				accidental_gap			accidental_gap		syllablegap; systemicgap	SoN; SuN	SoN:17; SuN:12	0	1	0	1	1
+ʂ	w ə ŋ	shueng	ʂwəŋ	ʂ	wəŋ	w	ə	ŋ	shueng				accidental_gap			accidental_gap					0	0	0	1	1
+ɻ	a	ra	ʐa	ʐ	a	∅	a	∅	ra				accidental_gap			accidental_gap		syllablegap	ra	ra:27	0	0	0	1	1
+ɻ	a i	rai	ʐai	ʐ	ai	∅	a	i	rai				accidental_gap			accidental_gap		syllablegap	raI	raI:22	0	1	0	1	1
+ɻ	e i	rei	ʐei	ʐ	ei	∅	e	i	rei				accidental_gap			accidental_gap		systemicgap	reI	reI:14	0	0	0	1	1
+ɻ	w a	rua	ʐwa	ʐ	wa	w	a	∅	rua				accidental_gap			accidental_gap		syllablegap	rua	rua:15	0	0	0	1	1
+ɻ	w a i	ruai	ʐwai	ʐ	wai	w	a	i	ruai				accidental_gap			accidental_gap		syllablegap	ruaI	ruaI:17	1	1	0	1	1
+ɻ	w a ŋ	ruang	ʐwɑŋ	ʐ	wɑŋ	w	ɑ	ŋ	ruang				accidental_gap			accidental_gap		syllablegap	ruaN	ruaN:18	0	0	0	1	1
+ɻ	w ə ŋ	rueng	ʐwəŋ	ʐ	wəŋ	w	ə	ŋ	rueng				accidental_gap			accidental_gap					1	0	0	1	1
+k	w ə ŋ	gueng	kwəŋ	k	wəŋ	w	ə	ŋ	gueng				accidental_gap			accidental_gap					0	0	0	1	1
+kʰ	w ə ŋ	kueng	kʰwəŋ	kʰ	wəŋ	w	ə	ŋ	kueng				accidental_gap			accidental_gap					0	0	0	1	1
+x	w ə ŋ	hueng	xwəŋ	x	wəŋ	w	ə	ŋ	hueng				accidental_gap			accidental_gap					1	0	0	1	1

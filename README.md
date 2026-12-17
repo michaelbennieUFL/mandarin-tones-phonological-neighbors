@@ -10,7 +10,7 @@ Install [uv](https://docs.astral.sh/uv/) and Python 3.11 or newer, then run `uv 
 - `data/dictionaries/cwn-graph-v.2022.04.22.pyobj`: Chinese Wordnet graph image.
 - For audio only, `data/dictionaries/dict_concised_www_2014_20260929.xlsx` and the extracted `dict_concised_www_2014_20260929/www_wav/` directory.
 
-The www archive has five numbered parts; concatenate them in numeric order into a ZIP and extract it. Download the datasets from their official distributors and check their terms. Source datasets, processed data, and output files are excluded from Git. The Cwn image is a Python pickle: **only load an image from a trusted source**. The loader reads its graph directly to avoid the CwnGraph package's automatic online manifest retrieval.
+The www archive has five numbered parts; concatenate them in numeric order into a ZIP and extract it. Download the datasets from their official distributors and check their terms. The root MOE/CwnGraph source datasets, their derived data, and generated outputs are excluded from Git. The three curated TSV inputs under `stimbalance/data/` are an intentional exception and are tracked for that package; review their original sources' terms before redistribution. The Cwn image is a Python pickle: **only load an image from a trusted source**. The loader reads its graph directly to avoid the CwnGraph package's automatic online manifest retrieval.
 
 ```sh
 uv run twlex datasets setup
@@ -30,6 +30,23 @@ The quadratic F0 optimization tools are included in this project and installed w
 MOE readings and Cwn senses are linked by character, not verified sense-by-reading. Review every such association and independent-word status before using results. Unsupported or unusual Zhuyin is flagged. The phonological representation is a practical analysis, not a substitute for phonetic validation. The `www` recordings are dictionary-entry narration; exact entry ID and headword matches do not establish that the recorded pronunciation matches a particular sense. Audio manifests retain these review flags, and copies leave originals untouched.
 
 MOE materials and Chinese Wordnet data have their own licensing and redistribution conditions; consult the original distributors. CwnGraph software is GPL-3.0. Do not publish third-party datasets or recordings without checking their terms.
+
+## Balanced stimulus lists (`stimbalance`)
+
+The separate `stimbalance/` package builds balanced lists of `n` attested and `n` nonce Mandarin syllables for tone experiments. Its YAML-driven workflow filters real and nonce pools, applies set-level and real–nonce matching constraints, and ranks sets by differences in phonological-neighbour metrics. It uses the curated syllable metrics and optional extra nonce candidates in `stimbalance/data/`; it is a companion analysis, not a command or dependency installed by the root project's `uv sync`, and it does not automatically consume `twlex` exports.
+
+Install and run it independently (Python 3.9 or newer):
+
+```sh
+cd stimbalance
+python -m pip install -e '.[test]'
+stimbalance check configs/example.yaml
+stimbalance run configs/example.yaml
+# Optional: write filtered candidate pools without searching for sets
+stimbalance pools configs/example.yaml
+```
+
+The shipped configs demonstrate different filtering, matching, and search strategies. `check` reports pool sizes and estimated search size, `pools` writes the filtered pools, and `run` searches and writes ranked sets, item details, pool tables, a filter log, and a summary. Output files go under the configured `output.dir` (default `out/example`); input paths in YAML are resolved relative to the YAML file, while output paths are relative to the current working directory. Detailed setup, config options, data columns, output descriptions, tests, and caveats are in [`stimbalance/README.md`](stimbalance/README.md) and [`stimbalance/data/README.md`](stimbalance/data/README.md). The bundled TSVs are committed inputs, but their third-party provenance does not by itself establish permission to redistribute them.
 
 ## Phonological filters and presets
 

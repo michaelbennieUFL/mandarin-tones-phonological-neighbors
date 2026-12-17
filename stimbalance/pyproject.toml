@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stimbalance"
+version = "0.1.0"
+description = "Balanced lists of real and nonce Mandarin syllables, with constraints from a YAML file"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["pandas>=1.5", "numpy>=1.22", "pyyaml>=6"]
+
+[project.optional-dependencies]
+xls = ["xlrd>=2"]
+test = ["pytest>=7"]
+
+[project.scripts]
+stimbalance = "stimbalance.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

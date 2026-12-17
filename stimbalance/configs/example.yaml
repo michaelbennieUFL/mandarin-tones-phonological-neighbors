@@ -1,0 +1,75 @@
+# Annotated example: every key you can use, with what it does.
+# Paths are relative to this file.  Run:  stimbalance run configs/example.yaml
+
+data:
+  lexicon: ../data/mandarin_jin_style_metrics_with_tone_frequencies.tsv
+  extra_nonces: null            # TSV with onset + rime columns (see README) to add nonce candidates
+  tone_frequency_xls: null      # optional Tseng 3_Syllablefrequencytone.xls (overrides tone counts)
+  syllable_frequency_xls: null  # optional Tseng 4_Syllablefrequency.xls
+  recompute_neighbors: false    # true = recount neighbours from the lexicon instead of using its columns
+
+lexicon:
+  known_words: [zhuai, chuai]   # real words missing from the corpus; nonces that are, or swap into, these are dropped
+  swap_basis: ipa               # ipa: n/ng swap keeps every other segment; pinyin: spelling swap (juang->juan)
+
+real:                           # who counts as a real word
+  require_all_tones: true       # all four tones attested ...
+  min_tone_frequency: 1         # ... each at least this often
+  exclude_apical: true          # drop zi/ci/si/zhi/chi/shi/ri
+  # min_syllable_frequency: 10
+  # max_tone_cv: 1.5            # keep only reals whose four tone counts are fairly even
+
+nonce:                          # who counts as a nonce
+  source: lexicon               # lexicon | extra | both
+  require_zero_tones: true
+  exclude_swaps: [nasal, retroflex]   # drop nonces whose n/ng or z/zh swap is a real word
+  exclude_taiwan_variants: true       # drop nonces that f>hu, ü>i or uo>o would turn into real words
+  exclude_labels: [ong]
+  # sources_any: [IPA_40]              # keep nonces whose 'sources' contains any of these
+  # column_equals: {dowls_labels: syllablegap}   # filter on any column of the extra file
+
+both:                           # item filters applied to reals and nonces alike
+  voicing: voiceless            # any | voiceless | voiced  (m n l r and zero onsets count as voiced)
+  # exclude_initial_classes: [liquid]
+  # include_initials: [b, d, g, p, t, k]   # IPA (p, tʰ) or pinyin (b, t) both work
+  # exclude_rimes: [ong]                   # IPA ('u ŋ') or pinyin (ong)
+  # include_final_types: [V, GV, VV]       # V VV VN GV GVV GVN
+  # exclude_places: [palatal]              # labial alveolar dental retroflex palatal velar none
+  # min_nd_z: -1.5
+  # max_nd_z: 1.5
+
+set:
+  n: 4                          # n reals + n nonces
+  matching:
+    mode: multiset              # none | multiset (same initials, same finals) | paired (real-nonce pairs)
+    initial: segment            # segment | class | place | voicing | none
+    final: segment              # segment | type | medial | none
+  max_repeats:                  # within each group
+    initial: 2
+    # rime: 1
+  counts:                       # feature counts; group = real | nonce | each | total
+    - {feature: monophthong, value: true, min: 1, group: each}
+    # - {feature: final_type, value: VN, max: 1, group: each}
+    # - {feature: place, value: velar, min: 1, group: total}
+
+balance:                        # minimise |mean(real) - mean(nonce)| for each metric
+  - {metric: neighbor_count, weight: 1.0, max_diff: 2}   # max_diff = hard limit (optional)
+  - {metric: nd_z, weight: 1.0, max_diff: 0.5}
+
+objective:
+  real_tone_cv_weight: 0.5      # also prefer reals whose four tone counts are even (weighted score)
+  sort_by: [neighbor_count_diff, nd_z_diff, real_tone_cv]  # final ranking; prefix '-' for descending
+
+search:
+  method: auto                  # auto | exhaustive | anneal
+  max_index_combinations: 5000000   # auto uses exhaustive below this many index-side combinations
+  max_seconds: 600
+  top_k: 200
+  seed: 1
+  restarts: 200                 # anneal only
+  iterations: 4000              # anneal only
+
+output:
+  dir: out/example
+  prefix: ""
+  item_sets: 100

@@ -1,0 +1,35 @@
+# Regression config: reproduces the earlier "no liquids" table
+# (4 real + 4 nonce, same initials and same finals in both groups,
+#  >= 1 monophthong, no ong, no l/r initials, n/ng and z/zh swaps excluded).
+data:
+  lexicon: ../data/mandarin_jin_style_metrics_with_tone_frequencies.tsv
+
+lexicon:
+  swap_basis: pinyin          # the earlier tables compared pinyin spellings
+
+nonce:
+  exclude_swaps: [nasal, retroflex]
+  exclude_labels: [ong]       # the zero-onset nonce "ong"
+
+both:
+  exclude_initial_classes: [liquid]
+
+set:
+  n: 4
+  matching: {mode: multiset, initial: segment, final: segment}
+  counts:
+    - {feature: monophthong, value: true, min: 1, group: each}
+
+balance:
+  - {metric: neighbor_count, weight: 1.0}
+  - {metric: nd_z, weight: 1.0}
+
+objective:
+  sort_by: [neighbor_count_diff, real_tone_cv]
+
+search:
+  method: exhaustive
+  top_k: 100000
+
+output:
+  dir: out/replicate_no_liquids

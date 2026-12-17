@@ -1,0 +1,43 @@
+# 8 real-nonce PAIRS: each real has a nonce partner with the same initial
+# class and the same final structure.  All initials voiceless, at least two
+# monophthongs per group, no initial class used more than three times.
+data:
+  lexicon: ../data/mandarin_jin_style_metrics_with_tone_frequencies.tsv
+
+lexicon:
+  known_words: [zhuai, chuai]
+
+real:
+  exclude_apical: true
+
+nonce:
+  exclude_swaps: [nasal, retroflex]
+  exclude_taiwan_variants: true
+
+both:
+  voicing: voiceless
+
+set:
+  n: 8
+  matching: {mode: paired, initial: class, final: type}
+  max_repeats: {initial_class: 3, rime: 2}
+  counts:
+    - {feature: monophthong, value: true, min: 2, group: each}
+
+balance:
+  - {metric: neighbor_count, weight: 1.0, max_diff: 1.0}
+  - {metric: nd_z, weight: 2.0, max_diff: 0.25}
+
+objective:
+  real_tone_cv_weight: 0.5
+  sort_by: [score]
+
+search:
+  method: anneal
+  top_k: 50
+  restarts: 150
+  iterations: 4000
+  seed: 7
+
+output:
+  dir: out/paired_n8_voiceless

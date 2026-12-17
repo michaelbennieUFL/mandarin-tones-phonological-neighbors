@@ -1,0 +1,37 @@
+# Jin, Wang & Lu (2023) accidental-gap candidates as the nonce base, screened
+# for Taiwan Mandarin, matched on initial class and final structure.
+data:
+  lexicon: ../data/mandarin_jin_style_metrics_with_tone_frequencies.tsv
+  extra_nonces: ../data/jin_candidates_converted.tsv   # made by scripts/convert_jin_candidates.py
+
+lexicon:
+  # real words that the small spoken corpus happens to miss
+  swap_basis: ipa               # ipa: n/ng swap keeps every other segment; pinyin: spelling swap (juang->juan)
+
+
+real:
+  require_all_tones: true       # all four tones attested ...
+
+nonce:
+  source: extra
+  column_equals: {dowls_labels: syllablegap}
+  exclude_swaps: [nasal, retroflex]
+  exclude_taiwan_variants: true   # f>hu, ü>i, uo>o would turn it into a real word
+
+set:
+  n: 4
+  matching: {mode: multiset, initial: class, final: type}
+
+balance:
+  - {metric: neighbor_count, weight: 1.0}
+  - {metric: nd_z, weight: 1.0}
+
+objective:
+  sort_by: [neighbor_count_diff, nd_z_diff, real_tone_cv]
+
+search:
+  method: exhaustive
+  top_k: 1000
+
+output:
+  dir: out/jin_taiwan_class
