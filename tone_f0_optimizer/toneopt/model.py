@@ -18,24 +18,37 @@ ENDPOINT_A[4, 6:9] = -1.0
 ENDPOINT_A[5, 7:9] = -1.0          # T3 F(0) - F(1)
 
 
+def endpoint_matrix(size: int) -> np.ndarray:
+    if size == 3:
+        return ENDPOINT_A
+    if size != 4:
+        raise ValueError("Expected quadratic or cubic coefficients")
+    matrix = np.zeros((6, 16))
+    for tone in range(4):
+        matrix[:, tone*4:tone*4+3] = ENDPOINT_A[:, tone*3:tone*3+3]
+        matrix[:, tone*4+3] = ENDPOINT_A[:, tone*3+1]
+    return matrix
+
+
 def constraint_margins(min_gap: float) -> np.ndarray:
     return np.array([min_gap] * 6)
 
 
-def basis_matrix(t: np.ndarray) -> np.ndarray:
-    return np.stack((np.ones_like(t), t, t*t), axis=-1)
+def basis_matrix(t: np.ndarray, size: int = 3) -> np.ndarray:
+    return np.stack([t**i for i in range(size)], axis=-1)
 
 
 def curves(theta: np.ndarray, t: np.ndarray) -> np.ndarray:
     """Return (4,T) speaker-relative semitone trajectories."""
-    return np.asarray(theta, dtype=float).reshape(4, 3) @ basis_matrix(t).T
+    v = np.asarray(theta, dtype=float).reshape(4, -1)
+    return v @ basis_matrix(t, v.shape[1]).T
 
 
 def pairwise_rms(theta: np.ndarray) -> np.ndarray:
     """Exact sqrt(integral_0^1 [Fi(t)-Fj(t)]^2 dt) for all six pairs."""
-    v = np.asarray(theta, dtype=float).reshape(4, 3)
+    v = np.asarray(theta, dtype=float).reshape(4, -1)
     d = np.array([v[i]-v[j] for i,j in PAIRS])
-    return np.sqrt(np.maximum(np.einsum("pi,ij,pj->p",d,GRAM,d),0.0))
+    return np.sqrt(np.maximum(np.einsum("pi,ij,pj->p",d,1/(1+np.add.outer(np.arange(v.shape[1]),np.arange(v.shape[1]))),d),0.0))
 
 
 def trapezoid_weights(n: int) -> np.ndarray:
@@ -53,7 +66,7 @@ def covariance_inverse(model: DataModel, ridge: float) -> np.ndarray:
     ret=[]
     for cov, sd in zip(model.covariances,model.stds):
         corr = cov / np.outer(sd, sd)
-        reg = cov + ridge*np.diag(sd*sd) + 1e-9*np.eye(3)
+        reg = cov + ridge*np.diag(sd*sd) + 1e-9*np.eye(len(sd))
         ret.append(np.linalg.pinv(reg, hermitian=True))
     return np.asarray(ret)
 
@@ -63,7 +76,9 @@ class ToneObjective:
         self.model = model
         self.cfg = settings
         self.t = np.linspace(0,1,int(settings["integration_points"]))
-        self.basis = basis_matrix(self.t)
+        self.size = model.means.shape[1]
+        self.gram = 1/(1+np.add.outer(np.arange(self.size),np.arange(self.size)))
+        self.basis = basis_matrix(self.t, self.size)
         self.weights = trapezoid_weights(len(self.t))
         self.threshold = float(settings["f0_threshold_st"])
         self.hinge_power = int(settings["hinge_power"])
@@ -86,9 +101,9 @@ class ToneObjective:
         self.pair_j = np.array([j for i,j in PAIRS], dtype=int)
 
     def scores(self, theta: np.ndarray) -> dict:
-        v = np.asarray(theta,dtype=float).reshape(4,3)
+        v = np.asarray(theta,dtype=float).reshape(4,-1)
         d = v[self.pair_i]-v[self.pair_j]
-        rms = np.sqrt(np.maximum(np.einsum('pi,ij,pj->p',d,GRAM,d),0))
+        rms = np.sqrt(np.maximum(np.einsum('pi,ij,pj->p',d,self.gram,d),0))
         diff = d @ self.basis.T
         excess = np.maximum(np.abs(diff)-self.threshold,0)
         hinges = (excess**self.hinge_power)@self.weights
@@ -116,8 +131,8 @@ class ToneObjective:
     def torch_score(self, theta):
         """Differentiable objective for Adam; same terms as numpy implementation."""
         import torch
-        mat=theta.reshape(4,3)
-        gram=torch.as_tensor(GRAM,dtype=theta.dtype,device=theta.device)
+        mat=theta.reshape(4,self.size)
+        gram=torch.as_tensor(self.gram,dtype=theta.dtype,device=theta.device)
         i=torch.as_tensor(self.pair_i,dtype=torch.long,device=theta.device)
         j=torch.as_tensor(self.pair_j,dtype=torch.long,device=theta.device)
         diff_coef=mat[i]-mat[j]
@@ -142,10 +157,25 @@ class ToneObjective:
 
 
 def endpoint_values(theta: np.ndarray) -> np.ndarray:
-    return ENDPOINT_A @ np.asarray(theta).reshape(12)
+    v = np.asarray(theta).reshape(4, -1)
+    return endpoint_matrix(v.shape[1]) @ v.reshape(-1)
 
 
-def constraints_satisfied(theta: np.ndarray, min_gap: float) -> bool:
-    v = np.asarray(theta).reshape(4, 3)
+def tone3_minimum_time(theta, minimum=0.0, maximum=1.0):
+    v = np.asarray(theta).reshape(4, -1)[2]
+    derivative = np.arange(1, len(v)) * v[1:]
+    roots = np.polynomial.polynomial.polyroots(derivative)
+    for root in roots:
+        if abs(root.imag) < 1e-9 and 0 < root.real < 1 and minimum <= root.real < maximum:
+            t = float(root.real)
+            if sum(i*(i-1)*v[i]*t**(i-2) for i in range(2, len(v))) > 1e-8:
+                return t
+    return None
+
+
+def constraints_satisfied(theta: np.ndarray, min_gap: float, minimum=0.4, maximum=0.8) -> bool:
+    v = np.asarray(theta).reshape(4, -1)
     return bool(np.all(endpoint_values(theta)>=constraint_margins(min_gap)-1e-8)
-                and 0.9*abs(v[2,2])-abs(v[0,2]) >= 1e-6-1e-8)
+                and 0.9*abs(v[2,2])-abs(v[0,2]) >= 1e-6-1e-8
+                and 1.2*abs(v[0,0])-abs(v[0].sum()) >= 1e-6-1e-8
+                and tone3_minimum_time(v, minimum, maximum) is not None)

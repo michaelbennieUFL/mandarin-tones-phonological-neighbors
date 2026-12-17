@@ -37,21 +37,31 @@ def write_method(path:Path,method:str,grid,k,model:DataModel,obj,cfg:dict,histor
         coeff.append([cat,model.labels[i],int(model.counts[i]),
                       *model.means[i],*model.stds[i],*theta[i],
                       *(theta[i]-model.means[i]),
-                      *k.reshape(4,3)[i],optimized[i,0],optimized[i,-1]])
+                      *k.reshape(4,-1)[i],optimized[i,0],optimized[i,-1]])
     table(path/'optimized_coefficients.tsv',
-          ['tone','source_category','n','mean_a','mean_b','mean_c',
-           'sd_a','sd_b','sd_c','a','b','c',
-           'delta_a','delta_b','delta_c','grid_k_a','grid_k_b','grid_k_c','f0_start_st','f0_end_st'],coeff)
+          ['tone','source_category','n', *[f'mean_{x}' for x in 'abcd'[:theta.shape[1]]],
+           *[f'sd_{x}' for x in 'abcd'[:theta.shape[1]]], *list('abcd'[:theta.shape[1]]),
+           *[f'delta_{x}' for x in 'abcd'[:theta.shape[1]]],
+           *[f'grid_k_{x}' for x in 'abcd'[:theta.shape[1]]], 'f0_start_st','f0_end_st'],coeff)
     table(path/'curves.tsv',['tone','time_fraction','reference_f0_st','optimized_f0_st'],
           ([tone,float(t),float(reference[i,j]),float(optimized[i,j])]
            for i,tone in enumerate(model.tone_ids) for j,t in enumerate(time)))
     sample_times=np.linspace(0,1,7)
     sample_st=curves(theta,sample_times)
     sample_cents=100*(sample_st-sample_st[0,0])
-    table(path/'optimized_tones_cents.tsv',
-          ['tone','start_cents','t_1_6_cents','t_2_6_cents','t_3_6_cents','t_4_6_cents','t_5_6_cents','end_cents'],
-          ([f'Tone {tone}', *[float(x) for x in sample_cents[i]]]
-           for i,tone in enumerate(model.tone_ids)))
+    cents_header=['tone','start_cents','t_1_6_cents','t_2_6_cents','t_3_6_cents','t_4_6_cents','t_5_6_cents','end_cents']
+    def write_cents(filename, values):
+        table(path/filename, cents_header,
+              ([f'Tone {tone}', *[float(x) for x in values[i]]]
+               for i,tone in enumerate(model.tone_ids)))
+    write_cents('optimized_tones_cents.tsv',sample_cents)
+    start_range=float(np.ptp(sample_cents[:,0]))
+    if start_range <= 1e-12:
+        raise ValueError('Cannot scale tone starts to 90 cents: all start values coincide')
+    normalized=sample_cents*(90.0/start_range)
+    write_cents('optimized_tones_cents_start_range_90.tsv',normalized)
+    for percent in range(95, 9, -5):
+        write_cents(f'optimized_tones_cents_start_range_90_scale_{percent:03d}.tsv',normalized*(percent/100))
     pair_rows=[];diff_rows=[]
     for p,(i,j) in enumerate(PAIRS):
         d=optimized[i]-optimized[j]
@@ -91,7 +101,7 @@ def _plots(path,model,theta,reference,optimized,time,threshold,dpi,grid):
     plt.close(fig)
 
     fig,axs=plt.subplots(2,2,figsize=(12.8,8.1),sharex=True,layout='constrained')
-    basis=basis_matrix(time)
+    basis=basis_matrix(time,theta.shape[1])
     for i,ax in enumerate(axs.flat):
         mean=model.means[i]
         sd=model.stds[i]

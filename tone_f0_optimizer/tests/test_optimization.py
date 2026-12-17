@@ -16,6 +16,52 @@ def config():
 def model():
     return load_stats(ROOT/'data/tone_gaussian_parameters.tsv','3-dipping')
 
+
+def test_combined_tone3_pools_mean_and_covariance():
+    path = ROOT/'data/tone_gaussian_parameters.tsv'
+    dipping = load_stats(path, '3-dipping')
+    falling = load_stats(path, '3-falling')
+    combined = load_stats(path, '3-combined')
+    n1, n2 = dipping.counts[2], falling.counts[2]
+    mean = (n1*dipping.means[2] + n2*falling.means[2]) / (n1+n2)
+    delta = dipping.means[2] - falling.means[2]
+    cov = ((n1-1)*dipping.covariances[2] + (n2-1)*falling.covariances[2]
+           + n1*n2/(n1+n2)*np.outer(delta, delta)) / (n1+n2-1)
+    assert combined.labels[2] == '3-combined'
+    assert combined.counts[2] == n1+n2
+    np.testing.assert_allclose(combined.means[2], mean)
+    np.testing.assert_allclose(combined.covariances[2], cov)
+
+
+def test_cubic_optimization_constraints_and_objective():
+    from tone_f0_optimizer.toneopt.solvers import run_global, run_adam
+    cfg = config()
+    model = load_stats(ROOT/'data/tone_cubic_gaussian_parameters.tsv', '3-combined')
+    grid = build_grid(model, cfg['grid'], cfg['constraints'])
+    obj = ToneObjective(model, cfg['objective'])
+    global_cfg = dict(cfg['solvers']['global'], workers=1, restarts=1, max_iterations=1, population_multiplier=5)
+    adam_cfg = dict(cfg['solvers']['adam'], restarts=1, steps=3)
+    for solver, options in ((run_global, global_cfg), (run_adam, adam_cfg)):
+        k, _ = solver(model, grid, obj, options, {'enabled': False}, 5)
+        theta = grid.decode(k)
+        assert theta.shape == (4, 4)
+        assert grid.feasible(k)
+        assert constraints_satisfied(theta, grid.gap)
+        assert np.isfinite(obj.value(theta))
+    torch = pytest.importorskip('torch')
+    assert obj.torch_score(torch.tensor(theta, dtype=torch.float64)).item() == pytest.approx(obj.value(theta))
+
+
+def test_tone3_interior_minimum_detection():
+    from tone_f0_optimizer.toneopt.model import tone3_minimum_time
+    theta = np.zeros((4, 4))
+    theta[2] = [0, -1, 1, 0]
+    assert tone3_minimum_time(theta) == pytest.approx(0.5)
+    theta[2] = [0, 1, -1, 0]
+    assert tone3_minimum_time(theta) is None
+    theta[2] = [0, -0.16, 0.5, -1/3]
+    assert tone3_minimum_time(theta) == pytest.approx(0.2)
+
 def test_closed_form_vs_dense_numeric(model):
     fitted=pairwise_rms(model.means)
     t=np.linspace(0,1,10001)
@@ -62,6 +108,7 @@ def test_repair_grid_and_endpoints(model):
     assert endpoints[0] - endpoints[3] >= grid.gap - 1e-8
     assert endpoints[0] - endpoints[2] >= grid.gap - 1e-8
     assert theta[2, 0] - endpoints[2] >= grid.gap - 1e-8
+    assert abs(endpoints[0]) < 1.2 * abs(theta[0, 0])
     assert abs(theta[0, 2]) < 0.9 * abs(theta[2, 2])
     assert np.allclose(theta.reshape(-1)/grid.step,np.rint(theta.reshape(-1)/grid.step))
     assert np.all(theta>=model.means-cfg['constraints']['sd_range']*model.stds-1e-7)

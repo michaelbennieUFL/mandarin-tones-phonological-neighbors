@@ -2,6 +2,10 @@
 
 Reproducible project using the **37,946-row `twsyllables` token export**, its derived **8,880-row monosyllabic coefficients TSV**, and the empirically fitted **Gaussian coefficient summary**. The optimizer uses class `1`, `2`, `3-dipping` (configurable to `3-falling`), and `4`. Neutral and the alternative T3 class are preserved in the reference input tables, but are not decision variables in the four-tone optimization.
 
+Set `data.tone3_category: 3-combined` to pool the dipping and falling Tone 3 observations into one category. Its mean and sample covariance are calculated from both categories' counts, means and covariance matrices, including variation between their means. The existing Tone 3 net-fall constraint applies to the combined category too.
+
+Set `data.polynomial_degree: 3` to optimize cubic contours `a + bt + ct² + dt³` using `data.cubic_gaussian_stats_tsv`; set it to `2` for the original quadratic model. Cubic statistics can be regenerated with `uv run python tone_f0_optimizer/scripts/estimate_cubic.py --input tone_f0_optimizer/data/monosyllabic_tone_quadratics.tsv --output tone_f0_optimizer/data/tone_cubic_gaussian_parameters.tsv`. Both models use the same endpoint and absolute `c` constraints; in cubic mode endpoint values include `d`. Both solvers, plots and TSV exports support the selected degree.
+
 ## Install and run
 
 From the main repository root, dependencies are installed with `uv sync`. Run the global-search optimizer with `uv run tone-f0-global`, both solvers with `uv run tone-f0 --method both`, or Adam with `uv run tone-f0-adam`. You may also run `uv run python -m tone_f0_optimizer.run --config tone_f0_optimizer/config.yaml --method global`. Outputs are relative to the selected configuration file. Global search uses SciPy differential evolution over the discrete grid and is a stochastic heuristic, not a proof of global optimality.
@@ -44,6 +48,10 @@ Unlike the previous binary time-above-threshold penalty, this penalizes the *mag
 - `F_1(1) - F_3(1) >= gap` (T1 ends above T3)
 - `F_3(0) - F_3(1) >= gap` (T3 net fall)
 
+Tone 1 also satisfies `|F_1(1)| < 1.2 * |F_1(0)|` in speaker-relative semitones, enforced with a `1e-6` margin.
+
+Tone 3 must have a local minimum in the interval `[constraints.tone3_minimum_start, constraints.tone3_minimum_end)`, default `[0.4, 0.8)`, and strictly inside `(0, 1)`. The optimizer checks roots of its derivative and a positive second derivative. Discrete repair brackets a derivative crossing using 20 intervals; it may miss feasible cubic minima with very narrow increasing regions between samples.
+
 The coefficient constraint `|c_1| < 0.9 * |c_3|` also applies. It is implemented as `0.9 * |c_3| - |c_1| >= 1e-6` to enforce a strict inequality numerically.
 
 No additional T1 flatness or T3 dipping-shape constraints are imposed. Consequently, optimizers can move a contour to a different shape within its empirical coefficient SD bounds.
@@ -83,6 +91,7 @@ The hinge integral uses `objective.integration_points` trapezoidal samples for e
 - `optimized_coefficients.tsv`: means, SDs, optimized `(a,b,c)` and offsets
 - `curves.tsv`: original mean versus optimized F0 at each time point
 - `optimized_tones_cents.tsv`: each optimized tone at seven evenly spaced times (start, five intermediate points, end), in cents relative to optimized T1 at time 0. One semitone equals 100 cents.
+- `optimized_tones_cents_start_range_90.tsv`: the same values multiplied by a common factor so the largest difference between tone starts is 90 cents. Files named `optimized_tones_cents_start_range_90_scale_NNN.tsv` further multiply this result by NNN percent, from 95% down to 10% in steps of 5%. Scaling is undefined when all start values coincide; the export reports an error in that case.
 - `pairwise_metrics.tsv`: six RMS distances, integrated hinge, fraction of time above threshold, peak difference
 - `pairwise_difference_curves.tsv`: all six time-dependent differences
 - `optimized_tone_contours.png`: four optimized contours with original mean and coefficient-box band

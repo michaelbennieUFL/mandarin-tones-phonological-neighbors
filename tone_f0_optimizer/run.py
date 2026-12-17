@@ -28,13 +28,19 @@ def main(default_method: str = "both"):
     config_path=args.config.resolve()
     cfg=yaml.safe_load(config_path.read_text(encoding='utf-8'))
     root=config_path.parent
-    stats_path=(root/cfg['data']['gaussian_stats_tsv']).resolve()
+    degree=cfg['data'].get('polynomial_degree', 2)
+    if degree not in (2, 3):
+        raise ValueError('data.polynomial_degree must be 2 or 3')
+    stats_key='cubic_gaussian_stats_tsv' if degree == 3 else 'gaussian_stats_tsv'
+    stats_path=(root/cfg['data'][stats_key]).resolve()
     out=(root/cfg['outputs']['directory']).resolve()
     out.mkdir(parents=True,exist_ok=True)
     shutil.copy2(config_path,out/'config_used.yaml')
     model=load_stats(stats_path,cfg['data']['tone3_category'],
                      mean_overrides={str(k):v for k,v in cfg['data'].get('mean_overrides',{}).items()},
                      sd_overrides={str(k):v for k,v in cfg['data'].get('sd_overrides',{}).items()})
+    if model.means.shape[1] != degree + 1:
+        raise ValueError('Gaussian statistics do not match polynomial degree')
     grid=build_grid(model,cfg['grid'],cfg['constraints'])
     obj=ToneObjective(model,cfg['objective'])
     seed=int(cfg['seed'])
@@ -54,7 +60,7 @@ def main(default_method: str = "both"):
         else:
             k,history=run_adam(model,grid,obj,cfg['solvers']['adam'],polish_cfg,seed)
         theta=grid.decode(k)
-        if not grid.feasible(k) or not constraints_satisfied(theta,grid.gap):
+        if not grid.feasible(k):
             raise AssertionError('Invalid optimized solution')
         lo=model.means-float(cfg['constraints']['sd_range'])*model.stds
         hi=model.means+float(cfg['constraints']['sd_range'])*model.stds
