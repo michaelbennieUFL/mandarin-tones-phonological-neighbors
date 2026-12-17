@@ -11,12 +11,26 @@ lexicon:
 
 real:
   require_all_tones: true       # all four tones attested ...
+  min_tone_frequency: 1         # ... each at least this often
 
 nonce:
   source: extra
   column_equals: {dowls_labels: syllablegap}
   exclude_swaps: [nasal, retroflex]
   exclude_taiwan_variants: true   # f>hu, ü>i, uo>o would turn it into a real word
+  require_zero_tones: true
+
+
+both:                           # item filters applied to reals and nonces alike
+  voicing: voiceless            # any | voiceless | voiced  (m n l r and zero onsets count as voiced)
+  exclude_initial_classes: [liquid]
+  # include_initials: [b, d, g, p, t, k]   # IPA (p, tʰ) or pinyin (b, t) both work
+  # exclude_rimes: [ong]                   # IPA ('u ŋ') or pinyin (ong)
+  # include_final_types: [V, GV, VV]       # V VV VN GV GVV GVN
+  # exclude_places: [palatal]              # labial alveolar dental retroflex palatal velar none
+  # min_nd_z: -1.5
+  # max_nd_z: 1.5
+
 
 set:
   n: 4
@@ -34,4 +48,4 @@ search:
   top_k: 1000
 
 output:
-  dir: out/jin_taiwan_class
+  dir: out/jin_taiwan_class_2
